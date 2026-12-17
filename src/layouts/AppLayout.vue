@@ -2,7 +2,7 @@
   <el-container class="app-layout">
     <!-- 側邊欄 -->
     <el-aside width="220px" class="app-aside">
-      <div class="brand">&gt; 考勤系統_</div>
+      <div class="brand">考勤系統</div>
       <el-menu :default-active="route.path" router class="app-menu">
         <template v-for="item in menu" :key="item.title">
           <el-sub-menu v-if="item.children" :index="item.title">

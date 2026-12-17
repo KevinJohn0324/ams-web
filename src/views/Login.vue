@@ -1,7 +1,7 @@
 <template>
   <div class="login-page">
     <form class="login-box" @submit.prevent="handleLogin">
-      <h1 class="title">&gt; 考勤系統_</h1>
+      <h1 class="title">考勤系統</h1>
 
       <label class="field">
         <span>帳號</span>
