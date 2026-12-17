@@ -1,4 +1,5 @@
 // models/employee.ts
+import type { PagedResult } from './base-response'
 
 // 新增員工欄位
 export interface AddEmployeeModel {
@@ -71,16 +72,4 @@ export interface Employee {
 }
 
 // 分頁資料
-export interface EmployeeListData {
-  items: Employee[]
-  totalCount: number
-  page: number
-  pageSize: number
-}
-
-// API 統一回傳格式
-export interface ApiResponse<T> {
-  code: number
-  message: string
-  data: T
-}
+export type EmployeeListData = PagedResult<Employee>

@@ -1,0 +1,337 @@
+// ============================================================
+// 全站主題：把 Element Plus 元件統一換成駭客風格
+// 只在 main.js 引入一次，各頁面不需要再自己寫表格、按鈕、對話框、分頁的樣式
+// 對話框、下拉選單、日期選擇器都是掛在 <body> 底下，所以必須寫在全域，
+// 寫在頁面的 scoped style 裡是套不到的（之前跑版的主因）
+// ============================================================
+@use './tokens' as *;
+
+// 搭配 index.html 的 <html class="dark"> 與 Element Plus 暗色主題
+html.dark {
+  // 基礎色
+  --el-color-primary: #{$primary};
+  --el-color-primary-light-3: #{$primary-light};
+  --el-color-primary-light-5: #{mix($primary, $bg, 60%)};
+  --el-color-primary-light-7: #{mix($primary, $bg, 30%)};
+  --el-color-primary-light-8: #{mix($primary, $bg, 20%)};
+  --el-color-primary-light-9: #{$primary-dim};
+  --el-color-primary-dark-2: #{$primary-dark};
+
+  --el-color-success: #{$primary};
+  --el-color-success-light-3: #{$primary-light};
+  --el-color-success-light-5: #{mix($primary, $bg, 60%)};
+  --el-color-success-light-7: #{mix($primary, $bg, 30%)};
+  --el-color-success-light-8: #{mix($primary, $bg, 20%)};
+  --el-color-success-light-9: #{$primary-dim};
+
+  --el-color-danger: #{$danger};
+  --el-color-danger-light-3: #{mix($danger, $bg, 80%)};
+  --el-color-danger-light-5: #{mix($danger, $bg, 60%)};
+  --el-color-danger-light-7: #{mix($danger, $bg, 30%)};
+  --el-color-danger-light-8: #{mix($danger, $bg, 20%)};
+  --el-color-danger-light-9: #{mix($danger, $bg, 12%)};
+  --el-color-error: #{$danger};
+
+  --el-color-warning: #{$warning};
+  --el-color-warning-light-3: #{mix($warning, $bg, 80%)};
+  --el-color-warning-light-5: #{mix($warning, $bg, 60%)};
+  --el-color-warning-light-7: #{mix($warning, $bg, 30%)};
+  --el-color-warning-light-8: #{mix($warning, $bg, 20%)};
+  --el-color-warning-light-9: #{mix($warning, $bg, 12%)};
+
+  --el-color-info: #{$accent};
+  --el-color-info-light-3: #{mix($accent, $bg, 80%)};
+  --el-color-info-light-5: #{mix($accent, $bg, 60%)};
+  --el-color-info-light-7: #{mix($accent, $bg, 30%)};
+  --el-color-info-light-8: #{mix($accent, $bg, 20%)};
+  --el-color-info-light-9: #{mix($accent, $bg, 12%)};
+
+  // 背景
+  --el-bg-color-page: #{$surface};
+  --el-bg-color: #{$surface};
+  --el-bg-color-overlay: #{$bg};
+  --el-fill-color-blank: #{$bg};
+  --el-fill-color-light: #{$primary-dim};
+  --el-fill-color-lighter: #{$primary-dim};
+  --el-mask-color: rgba(0, 0, 0, 0.85);
+
+  // 文字
+  --el-text-color-primary: #{$primary};
+  --el-text-color-regular: #{$primary};
+  --el-text-color-secondary: #{rgba($primary, 0.7)};
+  --el-text-color-placeholder: #{rgba($primary, 0.45)};
+  --el-text-color-disabled: #{$disabled};
+
+  // 邊框
+  --el-border-color: #{$border};
+  --el-border-color-light: #{rgba($primary, 0.35)};
+  --el-border-color-lighter: #{rgba($primary, 0.25)};
+  --el-border-color-extra-light: #{rgba($primary, 0.15)};
+  --el-border-color-hover: #{$primary-light};
+
+  --el-font-family: #{$font-mono};
+  --el-border-radius-base: 4px;
+
+  // 自訂 CSS 變數，給不方便用 SCSS 的地方使用
+  --hk-bg: #{$bg};
+  --hk-surface: #{$surface};
+  --hk-primary: #{$primary};
+  --hk-danger: #{$danger};
+  --hk-warning: #{$warning};
+  --hk-accent: #{$accent};
+  --hk-muted: #{$muted};
+}
+
+// ---------- 基礎 ----------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: $bg;
+  color: $primary;
+  font-family: $font-mono;
+}
+
+#app {
+  height: 100%;
+}
+
+// 表單元件預設不會繼承字型，統一改用等寬字
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+// ---------- 按鈕 ----------
+// 預設：綠框透明底，hover 填滿綠色
+// type="primary"：實心綠（送出、新增）
+// type="info"：青色框（次要操作）
+// type="danger"：紅框（退回、刪除）
+// type="warning"：黃框（登出）
+@mixin outline-button($color, $hover-color: $color) {
+  --el-button-bg-color: transparent;
+  --el-button-text-color: #{$color};
+  --el-button-border-color: #{$color};
+  --el-button-hover-bg-color: #{$hover-color};
+  --el-button-hover-text-color: #{$text-on-primary};
+  --el-button-hover-border-color: #{$hover-color};
+  --el-button-active-bg-color: #{$hover-color};
+  --el-button-active-text-color: #{$text-on-primary};
+  --el-button-active-border-color: #{$hover-color};
+}
+
+html.dark .el-button {
+  @include outline-button($primary);
+  --el-button-disabled-bg-color: transparent;
+  --el-button-disabled-text-color: #{$disabled};
+  --el-button-disabled-border-color: #{$disabled};
+
+  font-family: $font-mono;
+  font-weight: bold;
+  box-shadow: glow(rgba($primary, 0.6), 4px);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover:not(.is-disabled) {
+    box-shadow: glow(var(--el-button-hover-border-color), 12px);
+  }
+
+  &.is-disabled {
+    box-shadow: none;
+  }
+
+  &--primary {
+    --el-button-bg-color: #{$primary};
+    --el-button-text-color: #{$text-on-primary};
+    --el-button-border-color: #{$primary};
+    --el-button-hover-bg-color: #{$primary-light};
+    --el-button-hover-text-color: #{$text-on-primary};
+    --el-button-hover-border-color: #{$primary-light};
+    --el-button-active-bg-color: #{$primary-dark};
+    --el-button-active-text-color: #{$text-on-primary};
+    --el-button-active-border-color: #{$primary-dark};
+  }
+
+  &--info {
+    @include outline-button($primary, $accent);
+  }
+
+  &--danger {
+    @include outline-button($danger);
+    box-shadow: glow(rgba($danger, 0.6), 4px);
+  }
+
+  &--warning {
+    @include outline-button($warning);
+    box-shadow: glow(rgba($warning, 0.5), 4px);
+  }
+}
+
+// ---------- 表格 ----------
+html.dark .el-table {
+  --el-table-bg-color: #{$surface};
+  --el-table-tr-bg-color: #{$surface};
+  --el-table-header-bg-color: #{$bg};
+  --el-table-header-text-color: #{$primary};
+  --el-table-text-color: #{$primary};
+  --el-table-row-hover-bg-color: #{$primary-dim};
+  --el-table-border-color: #{$border};
+  --el-table-expanded-cell-bg-color: #{$bg};
+  --el-table-current-row-bg-color: #{$primary-dim};
+
+  font-family: $font-mono;
+
+  th.el-table__cell {
+    font-weight: bold;
+  }
+
+  .el-table__empty-text {
+    color: rgba($primary, 0.6);
+  }
+}
+
+// ---------- 分頁 ----------
+html.dark .el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: #{$bg};
+  --el-pagination-button-color: #{$primary};
+  --el-pagination-button-disabled-bg-color: #111;
+  --el-pagination-button-disabled-color: #{$disabled};
+  --el-pagination-hover-color: #{$primary-light};
+  --el-pagination-text-color: #{$primary};
+
+  &.is-background {
+    .btn-prev,
+    .btn-next,
+    .el-pager li {
+      border: 1px solid $border;
+      transition: all 0.2s;
+    }
+
+    .el-pager li:hover:not(.is-active) {
+      background-color: $primary-dim;
+      box-shadow: glow($primary, 6px);
+    }
+
+    .el-pager li.is-active {
+      background-color: $primary-dim;
+      color: $primary;
+      border-color: $primary;
+      box-shadow: glow($primary, 10px);
+    }
+
+    .btn-prev:disabled,
+    .btn-next:disabled {
+      border-color: $disabled;
+    }
+  }
+}
+
+// ---------- 對話框 ----------
+html.dark .el-dialog {
+  --el-dialog-bg-color: #{$bg};
+  --el-dialog-padding-primary: 0;
+  --el-dialog-border-radius: 8px;
+
+  border: 1px solid $primary;
+  box-shadow: glow($primary, 15px);
+  font-family: $font-mono;
+
+  .el-dialog__header {
+    padding: 14px 20px;
+    margin: 0;
+    border-bottom: 1px solid $border;
+  }
+
+  .el-dialog__title {
+    color: $primary;
+    font-weight: bold;
+    text-shadow: glow($primary, 4px);
+  }
+
+  .el-dialog__headerbtn {
+    top: 4px;
+    .el-dialog__close {
+      color: $primary;
+    }
+    &:hover .el-dialog__close {
+      color: $primary-light;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 24px 24px 4px;
+  }
+
+  .el-dialog__footer {
+    padding: 14px 20px;
+    border-top: 1px solid $border;
+  }
+}
+
+// ---------- 表單 ----------
+html.dark .el-form-item__label {
+  color: $primary;
+  font-weight: bold;
+}
+
+html.dark .el-input__wrapper,
+html.dark .el-select__wrapper,
+html.dark .el-textarea__inner {
+  background-color: $bg;
+}
+
+html.dark .el-input.is-disabled .el-input__wrapper {
+  background-color: #0a0a0a;
+}
+
+// 讓表單內的下拉、日期欄位都撐滿寬度，避免每個欄位寬度不一
+.el-form .el-select,
+.el-form .el-date-editor.el-input,
+.el-form .el-date-editor.el-input__wrapper {
+  width: 100%;
+}
+
+// ---------- 日期選擇器（選中日期改成黑字，綠底白字看不清楚）----------
+html.dark {
+  .el-date-table td.current:not(.disabled) .el-date-table-cell__text,
+  .el-month-table td.current:not(.disabled) .el-date-table-cell__text,
+  .el-year-table td.current:not(.disabled) .el-date-table-cell__text {
+    color: $text-on-primary;
+  }
+
+  .el-picker-panel {
+    font-family: $font-mono;
+  }
+}
+
+// ---------- 載入遮罩 ----------
+html.dark .el-loading-mask {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+// ---------- 捲軸 ----------
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: $bg;
+}
+::-webkit-scrollbar-thumb {
+  background: $primary-dim;
+  border: 1px solid $border;
+  border-radius: 4px;
+}

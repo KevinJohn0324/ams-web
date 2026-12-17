@@ -1,0 +1,38 @@
+// ============================================================
+// 駭客風格設計色票 —— 全站唯一的顏色來源
+// 想調整顏色只要改這個檔案，其他地方一律引用這裡的變數
+// 在元件內使用：<style lang="scss" scoped> @use '@/assets/styles/tokens' as *; </style>
+// ============================================================
+
+// 背景
+$bg: #000000; // 最底層背景（側邊欄、表頭、對話框）
+$surface: #121212; // 內容區背景（主畫面、表格內容）
+
+// 主色：駭客綠
+$primary: #00ff00;
+$primary-light: #33ff33; // hover / focus
+$primary-dark: #00cc00; // active
+$primary-dim: #003300; // 深綠底（hover 列、選中分頁）
+
+// 輔助色
+$accent: #00ccff; // 青色（次要操作 hover）
+$danger: #ff4d4d; // 紅色（退回、錯誤）
+$danger-strong: #ff1744; // 深紅（週末）
+$warning: #ffff00; // 黃色（審核中）
+$muted: #aaaaaa; // 灰色（取消、次要文字）
+$disabled: #444444;
+
+// 放在主色底上的文字
+$text-on-primary: #000000;
+
+// 線條
+$border: rgba($primary, 0.5);
+$border-strong: $primary;
+
+// 字型
+$font-mono: 'Courier New', Courier, monospace;
+
+// 發光效果
+@function glow($color, $size: 5px) {
+  @return 0 0 $size $color;
+}

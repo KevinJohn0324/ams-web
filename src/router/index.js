@@ -1,42 +1,41 @@
-// router/index.js
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '../views/Login.vue'
 import { useAuthStore } from '@/stores/auth'
-
-const Dashboard = () => import('../views/dashboard/index.vue')
-const EmployeeList = () => import('../views/employees/EmployeeListView.vue')
-const MyLeaves = () => import('../views/leaves/MyLeaveRecords.vue')
-const ApprovalLeaves = () => import('../views/leaves/ApprovalLeaves.vue')
+import Login from '@/views/Login.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 
 const routes = [
-  { path: '/', redirect: '/login' },
-  { path: '/login', component: Login },
+  { path: '/login', component: Login, meta: { title: '登入' } },
   {
-    path: '/dashboard',
-    component: Dashboard,
+    // 需要登入的頁面都放在 AppLayout 底下，共用側邊欄與頂部列
+    path: '/',
+    component: AppLayout,
     meta: { requiresAuth: true },
-  },
-  {
-    path: '/employees',
-    component: EmployeeList,
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/leave',
-    meta: { requiresAuth: true },
+    redirect: '/dashboard',
     children: [
       {
-        path: 'myLeave',
-        component: MyLeaves,
-        meta: { requiresAuth: true },
+        path: 'dashboard',
+        component: () => import('@/views/dashboard/index.vue'),
+        meta: { title: '首頁' },
       },
       {
-        path: 'ApprovalLeave',
-        component: ApprovalLeaves,
-        meta: { requiresAuth: true },
-      }
-    ]
-  }
+        path: 'employees',
+        component: () => import('@/views/employees/EmployeeListView.vue'),
+        meta: { title: '員工資料' },
+      },
+      {
+        path: 'leave/myLeave',
+        component: () => import('@/views/leaves/MyLeaveRecords.vue'),
+        meta: { title: '個人假單紀錄' },
+      },
+      {
+        path: 'leave/ApprovalLeave',
+        component: () => import('@/views/leaves/ApprovalLeaves.vue'),
+        meta: { title: '假單審核' },
+      },
+    ],
+  },
+  // 找不到的網址導回首頁
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
 const router = createRouter({
@@ -44,19 +43,16 @@ const router = createRouter({
   routes,
 })
 
-
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore()
+  const requiresAuth = to.matched.some((r) => r.meta.requiresAuth)
 
-  // 初始化 Pinia 狀態（防止刷新後狀態遺失）
-  authStore.initialize()
+  if (requiresAuth && !authStore.token) return '/login'
+  if (to.path === '/login' && authStore.token) return '/dashboard'
+})
 
-  if (to.meta.requiresAuth && !authStore.token) {
-    // 如果該頁需要登入但沒登入，導去 login
-    next('/login')
-  } else {
-    next()
-  }
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} | 考勤系統` : '考勤系統'
 })
 
 export default router

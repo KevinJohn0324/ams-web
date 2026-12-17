@@ -1,4 +1,5 @@
 // models/leave.ts
+import type { PagedResult } from './base-response'
 
 // 假單資料
 export interface LeaveRecord {
@@ -13,12 +14,7 @@ export interface LeaveRecord {
 }
 
 // 假單分頁資料
-export interface LeaveRecordData {
-  items: LeaveRecord[]
-  totalCount: number
-  page: number
-  pageSize: number
-}
+export type LeaveRecordData = PagedResult<LeaveRecord>
 
 export interface LeaveTimelineItem {
   status: string
@@ -43,17 +39,4 @@ export interface LeaveApprovalRecord {
 }
 
 // 假單審核分頁資料
-export interface LeaveApprovalData {
-  items: LeaveApprovalRecord[]
-  totalCount: number
-  page: number
-  pageSize: number
-}
-
-
-// API 統一回傳格式
-export interface ApiResponse<T> {
-  code: number
-  message: string
-  data: T
-}
+export type LeaveApprovalData = PagedResult<LeaveApprovalRecord>

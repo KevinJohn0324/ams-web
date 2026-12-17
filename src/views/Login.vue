@@ -1,29 +1,30 @@
 <template>
   <div class="login-page">
-    <div class="login-container">
-      <h2>登入</h2>
-      <form @submit.prevent="handleLogin">
-        <div>
-          <label for="username">帳號：</label>
-          <input id="username" v-model="username" required autocomplete="username" />
-        </div>
-        <div>
-          <label for="password">密碼：</label>
-          <input id="password" type="password" v-model="password" required autocomplete="current-password" />
-        </div>
-        <button type="submit" :disabled="loading">
-          {{ loading ? '登入中...' : '登入' }}
-        </button>
-        <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
-      </form>
-    </div>
+    <form class="login-box" @submit.prevent="handleLogin">
+      <h1 class="title">&gt; 考勤系統_</h1>
+
+      <label class="field">
+        <span>帳號</span>
+        <input v-model="username" required autocomplete="username" autofocus />
+      </label>
+      <label class="field">
+        <span>密碼</span>
+        <input v-model="password" type="password" required autocomplete="current-password" />
+      </label>
+
+      <button type="submit" :disabled="loading">
+        {{ loading ? '登入中...' : '登入' }}
+      </button>
+      <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
+    </form>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '@/stores/auth'
+import { getErrorMessage } from '@/utils/error'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -38,9 +39,9 @@ async function handleLogin() {
   loading.value = true
   try {
     await authStore.login(username.value, password.value)
-    router.push('/dashboard') // 登入成功導向首頁
-  } catch (error) {
-    errorMsg.value = error.message || '登入失敗'
+    router.push('/dashboard')
+  } catch (err) {
+    errorMsg.value = getErrorMessage(err, '登入失敗')
     password.value = ''
   } finally {
     loading.value = false
@@ -49,105 +50,96 @@ async function handleLogin() {
 </script>
 
 <style lang="scss" scoped>
+@use '@/assets/styles/tokens' as *;
+
 .login-page {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: black;
+  padding: 16px;
+  background-color: $bg;
 }
 
-.login-container {
-  max-width: 320px;
+.login-box {
   width: 100%;
-  padding: 30px 40px;
-  background-color: #000;
-  border: 2px solid #fff;
+  max-width: 360px;
+  padding: 32px 36px;
+  border: 1px solid $primary;
   border-radius: 8px;
-  color: #fff;
-  font-family: 'Courier New', Courier, monospace;
-  box-shadow: 0 0 15px #00ff00aa;
+  box-shadow: glow(rgba($primary, 0.7), 18px);
   display: flex;
   flex-direction: column;
+  gap: 20px;
+}
+
+.title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 24px;
+  color: $primary;
+  text-shadow: glow($primary, 6px);
+}
+
+.field {
+  display: flex;
   align-items: center;
+  gap: 12px;
 
-  h2 {
-    margin-bottom: 30px;
-    color: #00ff00;
-    text-shadow: 0 0 5px #00ff00;
-    text-align: center;
+  span {
+    width: 44px;
+    flex-shrink: 0;
+    font-weight: bold;
+    text-shadow: glow(rgba($primary, 0.7), 4px);
   }
 
-  form {
-    width: 100%;
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid $primary;
+    border-radius: 4px;
+    color: $primary;
+    font: 16px $font-mono;
+    outline: none;
+    transition: box-shadow 0.2s, border-color 0.2s;
 
-    > div {
-      display: flex;
-      align-items: center;
-      margin-bottom: 20px;
-
-      label {
-        width: 80px;
-        color: #00ff00;
-        font-weight: bold;
-        text-shadow: 0 0 4px #00ff00bb;
-      }
-
-      input {
-        flex: 1;
-        padding: 10px 12px;
-        background-color: transparent;
-        border: 2px solid #00ff00;
-        border-radius: 4px;
-        color: #fff;
-        font-size: 16px;
-        font-family: 'Courier New', Courier, monospace;
-        outline: none;
-        transition: border-color 0.3s;
-
-        &::placeholder {
-          color: #33ff33aa;
-        }
-
-        &:focus {
-          border-color: #33ff33;
-          box-shadow: 0 0 8px #33ff33;
-        }
-      }
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      background-color: transparent;
-      border: 2px solid #00ff00;
-      border-radius: 4px;
-      color: #00ff00;
-      font-size: 18px;
-      font-weight: bold;
-      font-family: 'Courier New', Courier, monospace;
-      cursor: pointer;
-      transition: background-color 0.3s, color 0.3s;
-
-      &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-
-      &:not(:disabled):hover {
-        background-color: #00ff00;
-        color: #000;
-        box-shadow: 0 0 12px #00ff00;
-      }
-    }
-
-    .error-msg {
-      margin-top: 10px;
-      color: #ff4c4c;
-      font-weight: bold;
-      text-align: center;
-      text-shadow: 0 0 5px #ff4c4cbb;
+    &:focus {
+      border-color: $primary-light;
+      box-shadow: glow($primary-light, 8px);
     }
   }
+}
+
+button {
+  margin-top: 4px;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid $primary;
+  border-radius: 4px;
+  color: $primary;
+  font: bold 18px $font-mono;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+
+  &:not(:disabled):hover {
+    background-color: $primary;
+    color: $text-on-primary;
+    box-shadow: glow($primary, 12px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.error {
+  margin: 0;
+  text-align: center;
+  font-weight: bold;
+  color: $danger;
+  text-shadow: glow(rgba($danger, 0.7), 5px);
 }
 </style>
