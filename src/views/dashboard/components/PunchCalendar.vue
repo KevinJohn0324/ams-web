@@ -29,13 +29,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AttLog } from '@/models/index'
+import type { PunchLog } from '@/models/index'
 import { formatTime } from '@/utils/format'
 
 const props = defineProps<{
   year: number
   month: number // 1 ~ 12
-  logs: AttLog[]
+  logs: PunchLog[]
 }>()
 
 const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六']
@@ -45,7 +45,7 @@ const firstWeekday = computed(() => new Date(props.year, props.month - 1, 1).get
 
 // 依日期整理打卡資料，方便查詢
 const logByDay = computed(() => {
-  const map = new Map<number, AttLog>()
+  const map = new Map<number, PunchLog>()
   for (const log of props.logs) {
     const d = new Date(log.workDate)
     if (d.getFullYear() === props.year && d.getMonth() + 1 === props.month) {

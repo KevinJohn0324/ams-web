@@ -1,6 +1,6 @@
 // models/index.ts
 
-export interface AttLog {
+export interface PunchLog {
   workDate: string;
   checkInTime?: string;
   checkOutTime?: string;

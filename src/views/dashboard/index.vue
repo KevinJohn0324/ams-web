@@ -15,7 +15,7 @@
   </PageHeader>
 
   <div v-loading="loading">
-    <AttendanceCalendar :year="year" :month="month" :logs="attLogs" />
+    <PunchCalendar :year="year" :month="month" :logs="punchLogs" />
   </div>
 
   <LeaveApplyDialog v-model="showLeaveDialog" />
@@ -25,17 +25,17 @@
 import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/PageHeader.vue'
-import AttendanceCalendar from './components/AttendanceCalendar.vue'
+import PunchCalendar from './components/PunchCalendar.vue'
 import LeaveApplyDialog from './components/LeaveApplyDialog.vue'
 import { apiGet, apiPost } from '@/utils/api'
 import { getErrorMessage } from '@/utils/error'
-import type { AttLog } from '@/models/index'
+import type { PunchLog } from '@/models/index'
 
 const selectedMonth = ref(new Date())
 const year = computed(() => selectedMonth.value.getFullYear())
 const month = computed(() => selectedMonth.value.getMonth() + 1)
 
-const attLogs = ref<AttLog[]>([])
+const punchLogs = ref<PunchLog[]>([])
 const loading = ref(false)
 const punching = ref(false)
 const showLeaveDialog = ref(false)
@@ -44,11 +44,11 @@ const showLeaveDialog = ref(false)
 async function fetchLogs() {
   loading.value = true
   try {
-    const res = await apiGet<AttLog[]>('/api/Attendance/attLog', {
+    const res = await apiGet<PunchLog[]>('/api/Punch/logs', {
       year: year.value,
       month: month.value,
     })
-    attLogs.value = res || []
+    punchLogs.value = res || []
   } catch (err) {
     ElMessage.error(getErrorMessage(err, '取得打卡資料失敗'))
   } finally {
@@ -62,7 +62,7 @@ watch(selectedMonth, fetchLogs, { immediate: true })
 async function punch() {
   punching.value = true
   try {
-    const res = await apiPost<{ message: string }>('/api/Attendance/punch', {
+    const res = await apiPost<{ message: string }>('/api/Punch', {
       ip: '192.0.0.1',
       source: 'Web',
     })
